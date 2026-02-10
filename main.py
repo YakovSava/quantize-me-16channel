@@ -30,8 +30,8 @@ GGML_TYPE_MAP: dict[QuantLevel, gguf.GGMLQuantizationType] = {
     QuantLevel.Q8_0: gguf.GGMLQuantizationType.Q8_0,
     QuantLevel.Q5_0: gguf.GGMLQuantizationType.Q5_0,
     QuantLevel.Q4_0: gguf.GGMLQuantizationType.Q4_0,
-    QuantLevel.Q3_K: gguf.GGMLQuantizationType.Q3_K,
-    QuantLevel.Q2_K: gguf.GGMLQuantizationType.Q2_K,
+    QuantLevel.Q3_K: gguf.GGMLQuantizationType.Q3_K, # WARN: NotImplementedError
+    QuantLevel.Q2_K: gguf.GGMLQuantizationType.Q2_K, # WARN: NotImplementedError
 }
 
 QUANT_BLOCK_SIZES: dict[QuantLevel, int] = {
