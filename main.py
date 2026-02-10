@@ -6,6 +6,7 @@ from typing import Iterator
 
 import numpy as np
 import torch
+from safetensors.torch import load_file as safetensors_load
 
 
 SDXL_LATENT_CHANNELS = 16
@@ -140,19 +141,12 @@ def write_gguf_metadata_kv(f, key: str, value_type: int, value_bytes: bytes) -> 
     f.write(value_bytes)
 
 
-def iter_checkpoint_tensors(
+def iter_safetensors_tensors(
     path: Path,
 ) -> Iterator[tuple[str, torch.Tensor]]:
-    checkpoint = torch.load(path, map_location="cpu", weights_only=True)
-    state_dict: dict[str, torch.Tensor] = (
-        checkpoint.get("state_dict") or checkpoint.get("model") or checkpoint
-    )
+    state_dict: dict[str, torch.Tensor] = safetensors_load(path, device="cpu")
     for name, tensor in state_dict.items():
-        if isinstance(tensor, torch.Tensor) and tensor.dtype in (
-            torch.float32,
-            torch.float16,
-            torch.bfloat16,
-        ):
+        if tensor.dtype in (torch.float32, torch.float16, torch.bfloat16):
             yield name, tensor
 
 
@@ -167,7 +161,7 @@ def quantize_checkpoint(checkpoint_path: Path, level: QuantLevel) -> Path:
     output_path = checkpoint_path.with_suffix(f".{level.value}.gguf")
     print(f"Loading: {checkpoint_path}")
 
-    tensors: list[tuple[str, torch.Tensor]] = list(iter_checkpoint_tensors(checkpoint_path))
+    tensors: list[tuple[str, torch.Tensor]] = list(iter_safetensors_tensors(checkpoint_path))
     print(f"  Tensors found: {len(tensors)}")
 
     with open(output_path, "wb") as f:
@@ -246,7 +240,7 @@ def quantize_checkpoint(checkpoint_path: Path, level: QuantLevel) -> Path:
 
 
 def list_checkpoints() -> list[Path]:
-    return sorted(MODELS_DIR.glob("*.checkpoint"))
+    return sorted(MODELS_DIR.glob("*.safetensors"))
 
 
 def select_checkpoint(checkpoints: list[Path]) -> Path:
@@ -297,7 +291,7 @@ def main() -> None:
 
     checkpoints = list_checkpoints()
     if not checkpoints:
-        print("Error: no .checkpoint files found in models/")
+        print("Error: no .safetensors files found in models/")
         sys.exit(1)
 
     if args.model:

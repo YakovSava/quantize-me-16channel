@@ -7,11 +7,12 @@ Quantizes Stable Diffusion XL checkpoints (16-channel latent space) into GGUF fo
 ```
 torch
 numpy
+safetensors
 ```
 
 ## Usage
 
-Place `.checkpoint` files into the `models/` directory.
+Place `.safetensors` files into the `models/` directory.
 
 **Interactive mode** — select model and quantization level from a menu:
 ```bash
@@ -20,7 +21,7 @@ python main.py
 
 **CLI mode:**
 ```bash
-python main.py --model my_model.checkpoint --level q8_0
+python main.py --model my_model.safetensors --level q8_0
 ```
 
 Output is written to the same directory as the source file:
@@ -53,6 +54,6 @@ models/my_model.q8_0.gguf
 
 ## Compatibility
 
-The script loads any PyTorch checkpoint that contains a state dict (top-level dict, or nested under `state_dict` / `model` keys). Tensor dtypes `float32`, `float16`, and `bfloat16` are all handled.
+The script loads any `.safetensors` file. Tensor dtypes `float32`, `float16`, and `bfloat16` are all handled.
 
 The written GGUF metadata is tailored for SDXL architectures with a 16-channel VAE (e.g. SDXL 1.0, SDXL Turbo, Pony Diffusion XL). Using this script on SD 1.5 or SD 2.x models will produce a valid GGUF file, but the architecture metadata will be incorrect — loaders such as ComfyUI or stable-diffusion.cpp may misinterpret the file.
